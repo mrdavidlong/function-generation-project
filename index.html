@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Function Generation Project</title>
+    <style>
+      :root {
+        --bg: #f3efe6;
+        --panel: #fffaf0;
+        --panel-strong: #f7efdd;
+        --ink: #1f2933;
+        --muted: #52606d;
+        --accent: #2f7a45;
+        --accent-2: #6b7280;
+        --line: #dbcdb4;
+        --user: #efe2c6;
+        --assistant: #dff1ee;
+        --error: #982b1c;
+        --shadow: 0 12px 30px rgba(64, 45, 19, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        background:
+          radial-gradient(circle at top left, rgba(189, 93, 56, 0.18), transparent 24%),
+          radial-gradient(circle at bottom right, rgba(31, 111, 120, 0.14), transparent 28%),
+          linear-gradient(180deg, #f8f4ea 0%, var(--bg) 100%);
+        color: var(--ink);
+      }
+
+      .page {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      h1,
+      h2 {
+        margin: 0 0 10px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 4vw, 3.2rem);
+      }
+
+      p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .hero {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding: 24px;
+        border: 1px solid var(--line);
+        background: rgba(255, 250, 240, 0.88);
+        box-shadow: var(--shadow);
+      }
+
+      .controls,
+      .workspace {
+        display: grid;
+        gap: 16px;
+      }
+
+      .controls {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        margin-bottom: 16px;
+      }
+
+      .workspace {
+        grid-template-columns: 1.1fr 1fr;
+      }
+
+      .panel {
+        min-width: 0;
+        background: rgba(255, 250, 240, 0.92);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        padding: 18px;
+      }
+
+      .panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .panel-subtitle {
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+
+      label {
+        display: grid;
+        gap: 8px;
+        font-size: 0.95rem;
+        color: var(--ink);
+      }
+
+      input,
+      textarea,
+      button {
+        font: inherit;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        background: var(--panel);
+        padding: 12px;
+        color: var(--ink);
+      }
+
+      input:focus,
+      textarea:focus {
+        outline: 2px solid rgba(31, 111, 120, 0.18);
+        border-color: var(--accent-2);
+      }
+
+      textarea {
+        resize: vertical;
+      }
+
+      .chat-log {
+        height: 360px;
+        overflow: auto;
+        display: grid;
+        gap: 10px;
+        padding: 8px 2px 8px 0;
+        margin-bottom: 12px;
+      }
+
+      .message {
+        border: 1px solid var(--line);
+        padding: 12px;
+        white-space: pre-wrap;
+        line-height: 1.45;
+      }
+
+      .message.user {
+        background: var(--user);
+      }
+
+      .message.assistant {
+        background: var(--assistant);
+      }
+
+      .chat-actions,
+      .runner-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      button {
+        border: 0;
+        padding: 10px 14px;
+        cursor: pointer;
+        background: var(--accent);
+        color: #fff8ef;
+      }
+
+      button.secondary {
+        background: var(--accent-2);
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: wait;
+      }
+
+      .status {
+        min-height: 1.2em;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .status.error {
+        color: var(--error);
+      }
+
+      .stack {
+        display: grid;
+        gap: 16px;
+      }
+
+      .code {
+        min-height: 360px;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      }
+
+      .runner-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+      }
+
+      .output {
+        min-height: 180px;
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        padding: 12px;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        white-space: pre-wrap;
+        overflow: auto;
+      }
+
+      .debug {
+        margin-top: 16px;
+      }
+
+      .debug-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .log-output {
+        min-height: 220px;
+        max-height: 320px;
+      }
+
+      .tiny {
+        font-size: 0.86rem;
+      }
+
+      @media (max-width: 980px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .chat-log,
+        .code {
+          min-height: 280px;
+          height: 280px;
+        }
+
+        .debug-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <section class="hero">
+        <h1>Function Generation Project</h1>
+        <p>
+          Ask the agent to write one JavaScript function, inspect or edit the code, then run it with JSON input
+          and inspect the result.
+        </p>
+      </section>
+
+      <section class="controls">
+        <label>
+          Function Name To Test
+          <input id="functionName" type="text" value="generatedFunction" />
+        </label>
+      </section>
+
+      <section class="workspace">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Agent Chat</h2>
+              <div class="panel-subtitle">Ask for a function. The assistant will return JavaScript only.</div>
+            </div>
+          </div>
+
+          <div id="chatLog" class="chat-log"></div>
+
+          <label>
+            Prompt
+            <textarea id="promptInput" rows="6" placeholder="Write a JavaScript function named generatedFunction that takes an array of numbers and returns the average."></textarea>
+          </label>
+
+          <div class="chat-actions">
+            <button id="sendBtn">Generate Function</button>
+            <button id="clearChatBtn" class="secondary">Clear Chat</button>
+          </div>
+          <div id="status" class="status"></div>
+        </div>
+
+        <div class="stack">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Function Code</h2>
+                <div class="panel-subtitle">The assistant response is inserted here. You can edit it before running.</div>
+              </div>
+            </div>
+            <textarea id="codeEditor" class="code" spellcheck="false">// The generated function will appear here.</textarea>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Test Runner</h2>
+                <div class="panel-subtitle">Provide JSON array arguments, then execute the function.</div>
+              </div>
+            </div>
+
+            <div class="runner-grid">
+              <label>
+                JSON Arguments
+                <textarea id="argsInput" rows="7" spellcheck="false">[[1,2,3,4,5]]</textarea>
+              </label>
+              <label>
+                Result
+                <div id="resultOutput" class="output">No result yet.</div>
+              </label>
+            </div>
+
+            <div class="runner-actions">
+              <button id="runBtn">Run Function</button>
+              <button id="resetSampleBtn" class="secondary">Reset Sample</button>
+            </div>
+            <p class="tiny">
+              Expected format for arguments is a JSON array of parameters, for example:
+              <code>[[1,2,3]]</code> or <code>["hello", 3]</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel debug">
+        <div class="panel-header">
+          <div>
+            <h2>Debug Console</h2>
+            <div class="panel-subtitle">All UI actions, function calls, and OpenAI request details appear here.</div>
+          </div>
+        </div>
+
+        <div class="debug-grid">
+          <label>
+            OpenAI Request Preview
+            <div id="apiCallOutput" class="output log-output">No API call yet.</div>
+          </label>
+          <label>
+            Event Log
+            <div id="debugOutput" class="output log-output">Waiting for actions.</div>
+          </label>
+        </div>
+
+        <p class="tiny">
+          Important: run <code>npm run build</code>, then serve this folder with
+          <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>.
+          Opening the page directly as a <code>file://</code> URL will still fail.
+        </p>
+      </section>
+    </div>
+
+    <script>
+      // Keep a tiny non-module bootstrap logger in the page so errors still surface
+      // even if the bundled application fails to load.
+      window.__demoState = {
+        debugLines: [],
+        elements: null,
+      };
+
+      window.__demoLog = function (label, details) {
+        const timestamp = new Date().toLocaleTimeString();
+        const line = `[${timestamp}] ${label}${details ? `: ${details}` : ""}`;
+        window.__demoState.debugLines.push(line);
+
+        if (!window.__demoState.elements) {
+          window.__demoState.elements = {
+            debugOutput: document.getElementById("debugOutput"),
+            apiCallOutput: document.getElementById("apiCallOutput"),
+          };
+        }
+
+        if (window.__demoState.elements.debugOutput) {
+          window.__demoState.elements.debugOutput.textContent = window.__demoState.debugLines.join("\n");
+          window.__demoState.elements.debugOutput.scrollTop = window.__demoState.elements.debugOutput.scrollHeight;
+        }
+
+        console.log(line);
+      };
+
+      window.__demoSetApiPreview = function (payload) {
+        if (!window.__demoState.elements) {
+          window.__demoState.elements = {
+            debugOutput: document.getElementById("debugOutput"),
+            apiCallOutput: document.getElementById("apiCallOutput"),
+          };
+        }
+        if (window.__demoState.elements.apiCallOutput) {
+          window.__demoState.elements.apiCallOutput.textContent =
+            typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+        }
+      };
+
+      window.addEventListener("error", (event) => {
+        window.__demoLog("window.error", `${event.message} @ ${event.filename || "unknown"}:${event.lineno || 0}`);
+      });
+
+      window.addEventListener("unhandledrejection", (event) => {
+        const reason = event.reason instanceof Error ? event.reason.stack || event.reason.message : String(event.reason);
+        window.__demoLog("window.unhandledrejection", reason);
+      });
+
+      window.__demoLog("bootstrap", `plain script loaded from ${window.location.href}`);
+    </script>
+
+    <script src="./dist/bundle.js?v=20260318-2053"></script>
+  </body>
+</html>
