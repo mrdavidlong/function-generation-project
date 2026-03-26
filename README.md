@@ -41,6 +41,18 @@ Run this once after cloning the project, or again only if `package.json` changes
 npm install
 ```
 
+Copy the example environment file .env.example to .env, then replace the placeholder value YOUR_REAL_OPENAI_API_KEY with your real OpenAI API key:
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env` and update:
+
+```text
+OPENAI_API_KEY=YOUR_REAL_OPENAI_API_KEY
+```
+
 ## Build The Frontend
 
 Run this once after setup, and run it again any time you change `app.js` or the build configuration.
